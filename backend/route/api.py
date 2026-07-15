@@ -1,13 +1,20 @@
-from flask import Blueprint, request, jsonify, send_from_directory, current_app, session
+from flask import Blueprint, request, jsonify, send_from_directory, current_app, session, g
 from flask_socketio import emit
 import uuid
 from pathlib import Path
+import logging
 
+logger = logging.getLogger(__name__)
 
 api = Blueprint('api', __name__)
 
 @api.before_request
 def before_request():
+    g.user_id = session.get('user_id')
+    g.username = session.get('username')
+    if not g.user_id or not g.username:
+        return jsonify({"error": "Unauthorized"}), 401
+        logger.warning("Unauthorized access attempt to API route.")
     return
 
 @api.route('/active-users', methods=['GET'])
@@ -30,8 +37,8 @@ def upload():
         "room": room,
         "filename": file.filename,
         "file_id": filename,
-        "user_id": session['user_id'],
-        "username": session['username'],
+        "user_id": g.user_id,
+        "username": g.username,
     }
 
     current_app.extensions['socketio'].emit('file', data, to=data['room'])
@@ -39,9 +46,8 @@ def upload():
 
 @api.route('/download/<path:filename>', methods=['GET','OPTIONS'])
 def download(filename):
-    print("Route")
     if request.method == 'OPTIONS':
         return "", 200
-    b = Path(current_app.config['UPLOAD_FOLDER'] / filename).exists()
-    print(b)
-    return send_from_directory(current_app.config['UPLOAD_FOLDER'], filename)
+    if Path(current_app.config['UPLOAD_FOLDER'] / filename).exists():
+        return send_from_directory(current_app.config['UPLOAD_FOLDER'], filename)
+    return jsonify({'status': 'error', 'message': 'File not found'}), 404

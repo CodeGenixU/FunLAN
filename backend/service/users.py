@@ -21,10 +21,7 @@ class ActiveUsers:
         return self.users.values()
     
     def get(self, user_id):
-        sid = self.socket.get(user_id, None)
-        user = self.users.get(sid, None)
-        user['sid'] = sid
-        return user
+        return self.socket.get(user_id)
 
     
 

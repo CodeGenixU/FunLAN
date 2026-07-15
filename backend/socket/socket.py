@@ -1,15 +1,9 @@
 from flask import current_app, session, request
 from flask_socketio import Namespace, join_room, leave_room
 
-
-def authenticate():
-    
-    id = session.get('user_id', None)
-    username = session.get('username', None)
-
-    if not id or not username:
-        return False
-    return True
+import json
+import logging
+logger = logging.getLogger(__name__)
 
 def is_authenticated(sid) -> tuple:
     data = current_app.extensions['active_users'][sid]
@@ -18,40 +12,38 @@ def is_authenticated(sid) -> tuple:
 class ChatNamespace(Namespace):
 
     def on_connect(self, auth = None):
-        if not authenticate():
-            self.disconnect(request.sid)
-            return
+        
         sid = request.sid
-        user_id = session['user_id']
-        username = session['username']
+        user_id = session.get('user_id')
+        username = session.get('username')
 
+        if not (bool(user_id and username)):
+            return False
 
         current_app.extensions['active_users'].add_user(sid,user_id, username)
 
         join_room('global')
         join_room(f"user:{user_id}")
 
+        logger.info(f"User ID {user_id} has connected with SID {sid}.")
         self.emit('user_joined', {
             "status": "success", 
             "data": {
-                "user_id": session['user_id'], 
-                "username": session['username']
+                "user_id": user_id, 
+                "username": username
             }
         })
 
-    def on_disconnect(self):
+    def on_disconnect(self, reason = None):
         sid = request.sid
 
-        auth = is_authenticated(sid)
-        if not auth[0]:
-            self.disconnect(sid)
-            return
-        user = auth[1]
-
+        user = current_app.extensions['active_users'][sid]
         current_app.extensions['active_users'].remove_user(sid)
 
         leave_room('global')
-        leave_room(f"user:{user['user_id']}")
+        leave_room(f"user:{session.get('user_id')}")
+
+        logger.info(f"User ID {user['user_id']} has disconnected with SID {sid}.")
 
         self.emit('user_left', {
             "status": "success", 
@@ -62,16 +54,10 @@ class ChatNamespace(Namespace):
         })
 
 
-    def on_message(self, message):
+    def on_message(self, payload):
         sid = request.sid
-
-        auth = is_authenticated(sid)
-        if not auth[0]:
-            self.disconnect(sid)
-            return
-        
-        user = auth[1]
-    
+        user = current_app.extensions['active_users'][sid]
+        message = json.loads(payload)
         data = {
         "room": message['room'],
         "user_id": user['user_id'],
@@ -85,15 +71,10 @@ class ChatNamespace(Namespace):
     def on_typing(self, data):
         sid = request.sid
 
-        auth = is_authenticated(sid)
-        if not auth[0]:
-            self.disconnect(sid)
-            return
-        user = auth[1]
-
         room = data.get('room')
         is_typing = data.get('isTyping')
         
+        user = current_app.extensions['active_users'][sid]
         self.emit('typing', {
         'room': room,
         'user_id': user['user_id'],
