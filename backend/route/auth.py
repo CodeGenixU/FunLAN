@@ -1,5 +1,9 @@
 from flask import Blueprint, request, jsonify, session, current_app
+from flask_login import login_user, logout_user
+
 from ..service.users import add_user, get_user, check_user
+from ..auth import User
+
 import logging
 
 auth = Blueprint('auth', __name__)
@@ -32,7 +36,8 @@ def login():
     
     session['user_id'] = id
     session['username'] = username
-    
+
+    login_user(User(id=id, username=username))
     logger.info(f"User {username} logged in successfully.")
     return jsonify({'status': 'success', 'data': {
         'username': username,
@@ -70,6 +75,7 @@ def logout():
     username = session.get('username')
     sid = current_app.extensions['active_users'].get(user_id)
     session.clear()
+    logout_user()
     current_app.extensions['active_users'].remove_user(sid)
     current_app.extensions['socketio'].server.disconnect(sid)
     if username:

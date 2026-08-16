@@ -1,5 +1,9 @@
 from ..database.model import db, users
 from datetime import datetime
+
+import logging
+
+logger = logging.getLogger(__name__)
 class ActiveUsers:
     def __init__(self):
         self.users = {}
@@ -54,10 +58,10 @@ def check_user(username, password):
 
     return True,user
 
-def get_users():
-    
+def get_users_from_db():
+    logger.info("Fetching all users from the database.")
     user = users.query.all()
-
+    logger.info(f"Retrieved {len(user)} users from the database.")
     data = [
         {
             'user_id': u.id,

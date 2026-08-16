@@ -2,9 +2,8 @@ from flask import Flask
 from flask_session import Session
 from flask_cors import CORS
 from flask_socketio import SocketIO
-from flask_sqlalchemy import SQLAlchemy
-from pathlib import Path
 
+from pathlib import Path
 from dataclasses import dataclass
 from datetime import timedelta
 import logging
@@ -12,6 +11,7 @@ import logging
 from .service.users import ActiveUsers
 from .database.model import db
 from .exceptions import SessionConfigError
+from auth import login_manager
 
 logger = logging.getLogger(__name__)
 
@@ -127,6 +127,8 @@ class Server():
         CORS(self.server, supports_credentials=True)
 
         Session(self.server)
+
+        login_manager.init_app(self.server)
 
         self.socket = SocketIO(self.server, cors_allowed_origins="*", manage_session= False)
         self.server.extensions["socketio"] = self.socket
