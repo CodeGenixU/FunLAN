@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Settings, Menu, Hash, LogOut, X } from 'lucide-react';
+import { Settings, Menu, Hash, LogOut, X, Shield } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Button } from './Button';
 import { ThemeToggle } from './ThemeToggle';
@@ -124,6 +124,35 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed })
                                                     {commonChat.unread}
                                                 </div>
                                             )}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </Link>
+
+                        {/* Admin Panel */}
+                        <Link
+                            to="/admin"
+                            className={cn(
+                                "flex items-center gap-4 py-3 hover:bg-white/5 transition-colors border-b border-white/5 relative",
+                                isCollapsed ? "justify-center px-2" : "px-4",
+                                location.pathname === "/admin" && "bg-primary/5 border-l-4 border-l-primary"
+                            )}
+                            title={isCollapsed ? "Admin Panel" : undefined}
+                        >
+                            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-red-500/20 to-red-500/5 flex items-center justify-center flex-shrink-0 shadow-inner relative border border-red-500/10">
+                                <Shield size={22} className="text-red-400" />
+                            </div>
+                            {!isCollapsed && (
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex justify-between items-start">
+                                        <div className="flex-1 min-w-0 mr-2">
+                                            <h3 className="font-semibold text-base truncate leading-tight text-red-400">
+                                                Admin Panel
+                                            </h3>
+                                            <p className="text-sm text-muted-foreground truncate">
+                                                Manage users & suspensions
+                                            </p>
                                         </div>
                                     </div>
                                 </div>

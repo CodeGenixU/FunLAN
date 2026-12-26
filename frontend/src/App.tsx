@@ -8,6 +8,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import CommonChat from './pages/CommonChat';
 import PersonalChat from './pages/PersonalChat';
+import Admin from './pages/Admin';
 import { SocketProvider } from './context/SocketContext';
 import { MessageProvider } from './context/MessageContext';
 import { ChatProvider } from './context/ChatContext';
@@ -35,6 +36,7 @@ function App() {
                 <Route element={<ProtectedRoute />}>
                   <Route path="/common-chat" element={<CommonChat />} />
                   <Route path="/chat/:id" element={<PersonalChat />} />
+                  <Route path="/admin" element={<Admin />} />
                 </Route>
 
                 <Route path="*" element={<Navigate to="/common-chat" replace />} />
